@@ -1,0 +1,395 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Plus, Trash2, Upload, Sparkles, Shield, Sword, Wand2, ScrollText, Dice6, HeartPulse, Star } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const emptySpell = {
+  name: "",
+  level: "Truque",
+  school: "",
+  castingTime: "",
+  range: "",
+  components: "",
+  duration: "",
+  description: "",
+};
+
+const classes = [
+  "Bárbaro",
+  "Bardo",
+  "Bruxo",
+  "Clérigo",
+  "Druida",
+  "Feiticeiro",
+  "Guerreiro",
+  "Ladino",
+  "Mago",
+  "Monge",
+  "Paladino",
+  "Patrulheiro",
+  "Artífice",
+];
+
+const races = [
+  "Humano",
+  "Elfo",
+  "Anão",
+  "Halfling",
+  "Draconato",
+  "Tiefling",
+  "Gnomo",
+  "Meio-elfo",
+  "Meio-orc",
+  "Aasimar",
+  "Genasi",
+  "Customizada",
+];
+
+const abilities = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"];
+
+function DragonLogo() {
+  return (
+    <div className="relative flex items-center gap-4">
+      <motion.div
+        initial={{ rotate: -8, scale: 0.95 }}
+        animate={{ rotate: 0, scale: 1 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="relative h-20 w-20 shrink-0"
+      >
+        <svg viewBox="0 0 120 120" className="h-full w-full drop-shadow-2xl" role="img" aria-label="Logo de dragão chinês">
+          <defs>
+            <linearGradient id="dragonGold" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stopColor="#fff7ad" />
+              <stop offset="45%" stopColor="#f4b942" />
+              <stop offset="100%" stopColor="#e45129" />
+            </linearGradient>
+            <linearGradient id="jade" x1="0" x2="1">
+              <stop offset="0%" stopColor="#34d399" />
+              <stop offset="100%" stopColor="#0f766e" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="#130816" stroke="#f4b942" strokeWidth="4" />
+          <path d="M24 73 C31 39, 71 36, 78 58 C86 83, 47 90, 42 67 C38 48, 64 43, 66 58" fill="none" stroke="url(#dragonGold)" strokeWidth="10" strokeLinecap="round" />
+          <path d="M75 38 C88 31, 100 37, 101 48 C94 42, 86 43, 80 51" fill="url(#dragonGold)" stroke="#431407" strokeWidth="2" />
+          <path d="M84 36 L88 23 L93 38" fill="#ef4444" stroke="#431407" strokeWidth="2" />
+          <path d="M97 42 L110 34 L103 51" fill="#ef4444" stroke="#431407" strokeWidth="2" />
+          <circle cx="91" cy="44" r="3" fill="#111827" />
+          <path d="M101 50 C109 54, 112 61, 112 68 C106 61, 100 60, 94 59" fill="none" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
+          <path d="M32 75 L18 91 M42 82 L35 101 M58 83 L62 102" stroke="url(#jade)" strokeWidth="5" strokeLinecap="round" />
+          <path d="M28 55 L15 48 L29 45 M52 39 L47 25 L62 35 M71 54 L88 54 L76 64" stroke="#fde68a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </motion.div>
+      <div>
+        <p className="text-xs uppercase tracking-[0.45em] text-amber-300/80">RPG Campaign</p>
+        <h1 className="bg-gradient-to-r from-amber-200 via-orange-300 to-rose-400 bg-clip-text text-4xl font-black tracking-tight text-transparent md:text-5xl">
+          Kai ascencion
+        </h1>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, placeholder, type = "text" }) {
+  return (
+    <label className="space-y-1.5">
+      <span className="text-xs font-semibold uppercase tracking-wider text-amber-100/70">{label}</span>
+      <input
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-2xl border border-amber-200/10 bg-white/8 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-amber-300/70 focus:bg-white/12"
+      />
+    </label>
+  );
+}
+
+function TextArea({ label, value, onChange, placeholder, rows = 4 }) {
+  return (
+    <label className="space-y-1.5">
+      <span className="text-xs font-semibold uppercase tracking-wider text-amber-100/70">{label}</span>
+      <textarea
+        value={value}
+        rows={rows}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="w-full resize-none rounded-2xl border border-amber-200/10 bg-white/8 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-amber-300/70 focus:bg-white/12"
+      />
+    </label>
+  );
+}
+
+function SelectField({ label, value, onChange, options }) {
+  return (
+    <label className="space-y-1.5">
+      <span className="text-xs font-semibold uppercase tracking-wider text-amber-100/70">{label}</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full rounded-2xl border border-amber-200/10 bg-[#26121f] px-4 py-3 text-sm text-white outline-none transition focus:border-amber-300/70"
+      >
+        {options.map((item) => (
+          <option key={item}>{item}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function StatBox({ name, score, setScore }) {
+  const modifier = Math.floor((Number(score || 10) - 10) / 2);
+  const modText = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+
+  return (
+    <div className="rounded-3xl border border-amber-200/10 bg-black/20 p-4 text-center shadow-inner">
+      <p className="text-xs font-black uppercase tracking-widest text-amber-200/70">{name}</p>
+      <input
+        type="number"
+        value={score}
+        min="1"
+        max="30"
+        onChange={(event) => setScore(event.target.value)}
+        className="mx-auto mt-2 w-20 rounded-2xl border border-white/10 bg-white/10 px-2 py-2 text-center text-2xl font-black text-white outline-none focus:border-amber-300/70"
+      />
+      <p className="mt-2 text-lg font-bold text-amber-300">{modText}</p>
+    </div>
+  );
+}
+
+export default function KaiAscencionCharacterBuilder() {
+  const [character, setCharacter] = useState({
+    name: "",
+    player: "",
+    race: "Humano",
+    className: "Guerreiro",
+    level: "1",
+    background: "",
+    alignment: "",
+    xp: "0",
+    armorClass: "10",
+    initiative: "0",
+    speed: "9m",
+    hpMax: "10",
+    hpCurrent: "10",
+    hitDice: "1d10",
+    profBonus: "+2",
+    personality: "",
+    ideals: "",
+    bonds: "",
+    flaws: "",
+    features: "",
+    equipment: "",
+    backstory: "",
+    appearance: "",
+  });
+
+  const [stats, setStats] = useState({
+    Força: "10",
+    Destreza: "10",
+    Constituição: "10",
+    Inteligência: "10",
+    Sabedoria: "10",
+    Carisma: "10",
+  });
+
+  const [skills, setSkills] = useState("Acrobacia, Atletismo, História, Intimidação, Percepção");
+  const [languages, setLanguages] = useState("Comum");
+  const [spells, setSpells] = useState([{ ...emptySpell, name: "", description: "" }]);
+  const [portrait, setPortrait] = useState("");
+
+  const completion = useMemo(() => {
+    const values = Object.values(character).filter(Boolean).length;
+    return Math.round((values / Object.keys(character).length) * 100);
+  }, [character]);
+
+  const updateCharacter = (key, value) => setCharacter((current) => ({ ...current, [key]: value }));
+
+  const updateSpell = (index, key, value) => {
+    setSpells((current) => current.map((spell, spellIndex) => (spellIndex === index ? { ...spell, [key]: value } : spell)));
+  };
+
+  const addSpell = () => setSpells((current) => [...current, { ...emptySpell }]);
+  const removeSpell = (index) => setSpells((current) => current.filter((_, spellIndex) => spellIndex !== index));
+
+  const handlePortrait = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPortrait(String(reader.result));
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="min-h-screen overflow-hidden bg-[#0b0710] text-white">
+      <div className="pointer-events-none fixed inset-0 opacity-70">
+        <div className="absolute left-[-10%] top-[-10%] h-96 w-96 rounded-full bg-amber-600/20 blur-3xl" />
+        <div className="absolute right-[-8%] top-[20%] h-[28rem] w-[28rem] rounded-full bg-rose-700/20 blur-3xl" />
+        <div className="absolute bottom-[-16%] left-[20%] h-[32rem] w-[32rem] rounded-full bg-emerald-700/15 blur-3xl" />
+      </div>
+
+      <header className="relative mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 md:flex-row md:items-center md:justify-between">
+        <DragonLogo />
+        <div className="rounded-3xl border border-amber-200/10 bg-white/8 p-4 backdrop-blur-md">
+          <p className="text-sm text-amber-100/70">Progresso da ficha</p>
+          <div className="mt-2 h-3 w-64 overflow-hidden rounded-full bg-black/30">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-rose-500" style={{ width: `${completion}%` }} />
+          </div>
+          <p className="mt-1 text-right text-xs font-bold text-amber-200">{completion}% preenchida</p>
+        </div>
+      </header>
+
+      <main className="relative mx-auto grid max-w-7xl gap-6 px-6 pb-12 lg:grid-cols-[360px_1fr]">
+        <section className="space-y-6">
+          <Card className="overflow-hidden rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+            <CardContent className="p-5">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] border border-amber-200/15 bg-gradient-to-br from-amber-500/20 via-rose-500/10 to-emerald-500/20">
+                {portrait ? (
+                  <img src={portrait} alt="Retrato do personagem" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-amber-100/70">
+                    <Sparkles className="h-12 w-12" />
+                    <p className="max-w-52 text-sm">Envie uma imagem para criar o retrato do personagem.</p>
+                  </div>
+                )}
+              </div>
+              <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-200/10 bg-amber-300/10 px-4 py-3 text-sm font-bold text-amber-100 transition hover:bg-amber-300/20">
+                <Upload className="h-4 w-4" />
+                Adicionar foto
+                <input type="file" accept="image/*" onChange={handlePortrait} className="hidden" />
+              </label>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+            <CardContent className="space-y-4 p-5">
+              <div className="flex items-center gap-2 text-amber-200">
+                <Dice6 className="h-5 w-5" />
+                <h2 className="text-xl font-black">Atributos</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {abilities.map((ability) => (
+                  <StatBox key={ability} name={ability} score={stats[ability]} setScore={(value) => setStats((current) => ({ ...current, [ability]: value }))} />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="space-y-6">
+          <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+            <CardContent className="space-y-5 p-6">
+              <div className="flex items-center gap-2 text-amber-200">
+                <ScrollText className="h-5 w-5" />
+                <h2 className="text-2xl font-black">Ficha do personagem</h2>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <Field label="Nome" value={character.name} onChange={(v) => updateCharacter("name", v)} placeholder="Ex: Kai Longwei" />
+                <Field label="Jogador" value={character.player} onChange={(v) => updateCharacter("player", v)} placeholder="Seu nome" />
+                <SelectField label="Raça" value={character.race} onChange={(v) => updateCharacter("race", v)} options={races} />
+                <SelectField label="Classe" value={character.className} onChange={(v) => updateCharacter("className", v)} options={classes} />
+                <Field label="Nível" type="number" value={character.level} onChange={(v) => updateCharacter("level", v)} />
+                <Field label="Antecedente" value={character.background} onChange={(v) => updateCharacter("background", v)} placeholder="Ex: Nobre, Forasteiro" />
+                <Field label="Tendência" value={character.alignment} onChange={(v) => updateCharacter("alignment", v)} placeholder="Ex: Caótico Bom" />
+                <Field label="XP" type="number" value={character.xp} onChange={(v) => updateCharacter("xp", v)} />
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+                <Field label="CA" value={character.armorClass} onChange={(v) => updateCharacter("armorClass", v)} />
+                <Field label="Iniciativa" value={character.initiative} onChange={(v) => updateCharacter("initiative", v)} />
+                <Field label="Deslocamento" value={character.speed} onChange={(v) => updateCharacter("speed", v)} />
+                <Field label="PV atual" value={character.hpCurrent} onChange={(v) => updateCharacter("hpCurrent", v)} />
+                <Field label="PV máximo" value={character.hpMax} onChange={(v) => updateCharacter("hpMax", v)} />
+                <Field label="Bônus prof." value={character.profBonus} onChange={(v) => updateCharacter("profBonus", v)} />
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+              <CardContent className="space-y-4 p-6">
+                <div className="flex items-center gap-2 text-amber-200">
+                  <Shield className="h-5 w-5" />
+                  <h2 className="text-xl font-black">Identidade e interpretação</h2>
+                </div>
+                <TextArea label="Traços de personalidade" value={character.personality} onChange={(v) => updateCharacter("personality", v)} placeholder="Como o personagem age?" />
+                <TextArea label="Ideais" value={character.ideals} onChange={(v) => updateCharacter("ideals", v)} placeholder="O que ele defende?" />
+                <TextArea label="Vínculos" value={character.bonds} onChange={(v) => updateCharacter("bonds", v)} placeholder="Pessoas, lugares ou juramentos importantes" />
+                <TextArea label="Defeitos" value={character.flaws} onChange={(v) => updateCharacter("flaws", v)} placeholder="Fraquezas e conflitos" />
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+              <CardContent className="space-y-4 p-6">
+                <div className="flex items-center gap-2 text-amber-200">
+                  <Sword className="h-5 w-5" />
+                  <h2 className="text-xl font-black">Recursos e inventário</h2>
+                </div>
+                <TextArea label="Perícias" value={skills} onChange={setSkills} placeholder="Liste as perícias" rows={3} />
+                <TextArea label="Idiomas e proficiências" value={languages} onChange={setLanguages} placeholder="Idiomas, armas, armaduras e ferramentas" rows={3} />
+                <TextArea label="Características e talentos" value={character.features} onChange={(v) => updateCharacter("features", v)} placeholder="Habilidades de raça, classe, talentos e bênçãos" />
+                <TextArea label="Equipamentos" value={character.equipment} onChange={(v) => updateCharacter("equipment", v)} placeholder="Armas, armaduras, itens mágicos, dinheiro e tesouros" />
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+            <CardContent className="space-y-5 p-6">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-center gap-2 text-amber-200">
+                  <Wand2 className="h-5 w-5" />
+                  <h2 className="text-2xl font-black">Grimório de magias</h2>
+                </div>
+                <Button onClick={addSpell} className="rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 font-black text-black hover:opacity-90">
+                  <Plus className="mr-2 h-4 w-4" /> Nova magia
+                </Button>
+              </div>
+
+              <div className="grid gap-4">
+                {spells.map((spell, index) => (
+                  <div key={index} className="rounded-[1.6rem] border border-amber-200/10 bg-black/20 p-4">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <p className="flex items-center gap-2 font-black text-amber-100">
+                        <Star className="h-4 w-4 text-amber-300" /> Magia #{index + 1}
+                      </p>
+                      {spells.length > 1 && (
+                        <button onClick={() => removeSpell(index)} className="rounded-xl p-2 text-rose-200 transition hover:bg-rose-500/20" aria-label="Remover magia">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                      <Field label="Nome da magia" value={spell.name} onChange={(v) => updateSpell(index, "name", v)} placeholder="Ex: Mísseis Mágicos" />
+                      <SelectField label="Nível" value={spell.level} onChange={(v) => updateSpell(index, "level", v)} options={["Truque", "1", "2", "3", "4", "5", "6", "7", "8", "9"]} />
+                      <Field label="Escola" value={spell.school} onChange={(v) => updateSpell(index, "school", v)} placeholder="Evocação" />
+                      <Field label="Tempo de conjuração" value={spell.castingTime} onChange={(v) => updateSpell(index, "castingTime", v)} placeholder="1 ação" />
+                      <Field label="Alcance" value={spell.range} onChange={(v) => updateSpell(index, "range", v)} placeholder="36m" />
+                      <Field label="Componentes" value={spell.components} onChange={(v) => updateSpell(index, "components", v)} placeholder="V, S, M" />
+                      <Field label="Duração" value={spell.duration} onChange={(v) => updateSpell(index, "duration", v)} placeholder="Instantânea" />
+                    </div>
+                    <div className="mt-4">
+                      <TextArea label="Descrição" value={spell.description} onChange={(v) => updateSpell(index, "description", v)} placeholder="Efeito, dano, testes de resistência e detalhes narrativos" rows={4} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2rem] border-amber-200/10 bg-white/8 text-white shadow-2xl backdrop-blur-md">
+            <CardContent className="grid gap-4 p-6 xl:grid-cols-2">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-amber-200">
+                  <HeartPulse className="h-5 w-5" />
+                  <h2 className="text-xl font-black">História</h2>
+                </div>
+                <TextArea label="Aparência" value={character.appearance} onChange={(v) => updateCharacter("appearance", v)} placeholder="Descrição física, roupas, marcas e estilo" rows={7} />
+              </div>
+              <TextArea label="Biografia e jornada" value={character.backstory} onChange={(v) => updateCharacter("backstory", v)} placeholder="Origem, objetivo, aliados, inimigos e segredos" rows={10} />
+            </CardContent>
+          </Card>
+        </section>
+      </main>
+    </div>
+  );
+}
